@@ -22,6 +22,29 @@ st.set_page_config(page_title="Decision Courtroom", page_icon="⚖️")
 st.title("⚖️ Decision Courtroom")
 case = st.text_area("Your dilemma", placeholder="Should I take a job or do a master's?")
 
+if st.button("Open the case") and case:
+    st.session_state.clear()
+    try:
+        with st.spinner("Court is in session..."):
+            pro = agent("You are a lawyer arguing FOR the first option.", case)
+            con = agent("You are a lawyer arguing AGAINST the first option. Rebut the other side.",
+                        f"Case: {case}\nOther side: {pro}")
+            question = agent("You are a judge. Ask ONE sharp question that would change the verdict.",
+                             f"Case: {case}\nFor: {pro}\nAgainst: {con}")
+        st.session_state.trial = (case, pro, con, question)
+    except Exception as e:
+        st.error(f"Something went wrong: {e}")
+
+if "trial" in st.session_state:
+    saved_case, pro, con, question = st.session_state.trial
+    left, right = st.columns(2)
+    left.subheader("🟢 For")
+    left.write(pro)
+    right.subheader("🔴 Against")
+    right.write(con)
+    st.info(f"👩‍⚖️ Judge asks: {question}")
+    answer = st.text_area("Your answer, objection or new evidence")
+
     if st.button("Give verdict") and answer:
         try:
             with st.spinner("Round two..."):
